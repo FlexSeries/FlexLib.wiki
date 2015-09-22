@@ -53,3 +53,40 @@ permission helper:
       groups:
       - moderator
 ```
+
+# Developer Documentation
+
+As a developer, you can take advantage of the inheritance checking via a few simple methods available in the [```PermissionHelper```](https://github.com/FlexSeries/FlexLib/blob/develop/src/main/java/me/st28/flexseries/flexlib/permission/PermissionHelper.java) class.
+
+## Check if a player is in a group
+
+You can check if a player is in a group using `PermissionHelper.isPlayerInGroup(Player player, String group, boolean checkInheritance)`, which returns `true` if the player is in the specified group. If `checkInheritance` is true, then the method will return `true` if the player is in a group that inherits from the specified group.
+
+### Examples
+
+Assuming player "Notch" is in group Member+ (inherits from Member):
+```java
+Player player = Bukkit.getPlayer("Notch");
+
+PermissionHelper.isPlayerInGroup(player, "Member", true); // returns true since Member+ inherits from Member
+PermissionHelper.isPlayerInGroup(player, "Member", false); // returns false since checkInheritance is false
+PermissionHelper.isPlayerInGroup(player, "Member+", true/false); // returns true since the player is in the group
+```
+
+## Get the highest group a player is in
+
+You can also retrieve the top group a player is in within a set of provided groups using the `PermissionHelper.getTopGroup(Player player, List<String> groups, String defaultGroup)` method.  This method returns a `String` representing the highest level group contained in `groups` that the player is a part of.  If the `groups` list does not contain any groups that the player is in, `defaultGroup` will be returned instead.
+
+This method currently always checks for inheritance.
+
+### Examples
+
+Assuming player "Notch" is in group Member+ and player "Dinnerbone" is in group Moderator (doesn't inherit):
+```java
+Player playerNotch = Bukkit.getPlayer("Notch");
+Player playerDinnerbone = Bukkit.getPlayer("Dinnerbone");
+List<String> groups = Arrays.asList("Member", "Member+", "Admin");
+
+PermissionHelper.getTopGroup(playerNotch , groups, "Member"); // returns "Member+"
+PermissionHelper.getTopGroup(playerDinnerbone, groups, "Member"); // returns "Member" since groups doesn't contain Moderator
+```
